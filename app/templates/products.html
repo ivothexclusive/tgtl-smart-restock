@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Products <a class="button" href="{{ url_for('product_form') }}">Add product</a></h1>
+<table>
+  <tr><th>SKU</th><th>Name</th><th>On hand</th><th>Minimum</th><th>Case pack</th><th>Lead time (days)</th><th>Unit cost</th><th>Supplier</th><th></th></tr>
+  {% for p in products %}
+  <tr class="{{ 'low' if p.on_hand <= p.min_level }}">
+    <td>{{ p.sku }}</td><td>{{ p.name }}</td><td>{{ p.on_hand }}</td><td>{{ p.min_level }}</td>
+    <td>{{ p.case_pack }}</td><td>{{ p.lead_time_days or 'supplier default' }}</td>
+    <td>{{ '$%.2f'|format(p.unit_cost) if p.unit_cost is not none else '' }}</td><td>{{ p.supplier or '' }}</td>
+    <td><a href="{{ url_for('product_form', sku=p.sku) }}">Edit</a></td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="hint">Rows in red are at or below their minimum. Change stock counts on <a href="{{ url_for('receive') }}">Receive stock</a>, so every change is logged.</p>
+{% endblock %}

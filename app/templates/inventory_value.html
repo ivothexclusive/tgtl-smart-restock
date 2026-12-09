@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Inventory value <small>as of {{ today }}</small></h1>
+<p class="hint">Units on hand times unit cost. Use the total for month-end bookkeeping.</p>
+<table>
+  <tr><th>SKU</th><th>Product</th><th>On hand</th><th>Unit cost</th><th>Value</th></tr>
+  {% for r in rows %}<tr><td>{{ r.sku }}</td><td>{{ r.name }}</td><td>{{ r.on_hand }}</td>
+    <td>{{ '$%.2f'|format(r.unit_cost) if r.unit_cost is not none else 'missing' }}</td><td>{{ '$%.2f'|format(r.value) }}</td></tr>{% endfor %}
+  <tr class="total"><td colspan="4">Total</td><td>{{ '$%.2f'|format(total) }}</td></tr>
+</table>
+{% endblock %}

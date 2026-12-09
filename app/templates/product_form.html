@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Edit ' ~ product.sku if editing else 'Add product' }}</h1>
+<form method="post" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if not editing %}
+  <label>Seller SKU (exactly as in Seller Central)<input name="sku" required value="{{ product.sku or '' }}"></label>
+  <label>Units on hand now<input name="on_hand" type="number" value="{{ product.on_hand or 0 }}"></label>
+  {% endif %}
+  <label>Name<input name="name" required value="{{ product.name or '' }}"></label>
+  <label>ASIN<input name="asin" value="{{ product.asin or '' }}"></label>
+  <label>Supplier
+    <select name="supplier_id"><option value="">None</option>
+      {% for s in suppliers %}<option value="{{ s.supplier_id }}" {{ 'selected' if product.supplier_id|string == s.supplier_id|string }}>{{ s.name }}</option>{% endfor %}
+    </select></label>
+  <label>Unit cost ($)<input name="unit_cost" type="number" step="0.01" min="0" value="{{ product.unit_cost or '' }}"></label>
+  <label>Case pack (units per case)<input name="case_pack" type="number" min="1" value="{{ product.case_pack or 1 }}"></label>
+  <label>Minimum level<input name="min_level" type="number" min="0" value="{{ product.min_level or 0 }}"></label>
+  <label>Lead time in days (blank = supplier default)<input name="lead_time_days" type="number" min="0" value="{{ product.lead_time_days or '' }}"></label>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

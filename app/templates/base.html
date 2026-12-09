@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TGTL Smart Restock{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('dashboard') }}">TGTL Smart Restock</a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('recommendations') }}">Reorder plan</a>
+    <a href="{{ url_for('products') }}">Products</a>
+    <a href="{{ url_for('receive') }}">Receive stock</a>
+    <a href="{{ url_for('import_orders') }}">Import orders</a>
+    <a href="{{ url_for('sales') }}">Sales</a>
+    <a href="{{ url_for('inventory_value') }}">Inventory value</a>
+    <a href="{{ url_for('suppliers') }}">Suppliers</a>
+  </nav>
+  <span class="user">{{ signed_in_as }}</span>
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ category }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Receive stock</h1>
+<p class="hint">Use for supplier deliveries, customer returns you restock, and count corrections (enter a negative number).</p>
+<form method="post" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Product
+    <select name="sku" required>{% for s in skus %}<option value="{{ s.sku }}">{{ s.sku }} - {{ s.name }} ({{ s.on_hand }} on hand)</option>{% endfor %}</select></label>
+  <label>Units<input name="qty" type="number" required></label>
+  <label>Note (PO number, "return", "count correction")<input name="note" maxlength="200"></label>
+  <button type="submit">Record</button>
+</form>
+<h2>Recent</h2>
+<table>
+  <tr><th>When (UTC)</th><th>SKU</th><th>Product</th><th>Units</th><th>Note</th></tr>
+  {% for r in recent %}<tr><td>{{ r.received_at }}</td><td>{{ r.sku }}</td><td>{{ r.name }}</td><td>{{ r.qty }}</td><td>{{ r.note or '' }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

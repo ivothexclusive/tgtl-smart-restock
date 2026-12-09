@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Suppliers</h1>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Default lead time (days)</th></tr>
+  {% for s in suppliers %}<tr><td>{{ s.name }}</td><td>{{ s.email or '' }}</td><td>{{ s.default_lead_time_days }}</td></tr>{% endfor %}
+</table>
+<h2>Add supplier</h2>
+<form method="post" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Name<input name="name" required></label>
+  <label>Order email<input name="email" type="email"></label>
+  <label>Default lead time (days)<input name="default_lead_time_days" type="number" min="0" value="7"></label>
+  <button type="submit">Add</button>
+</form>
+{% endblock %}

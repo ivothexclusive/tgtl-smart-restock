@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Import Amazon orders</h1>
+<ol class="hint">
+  <li>Seller Central: Reports &gt; Fulfillment &gt; All Orders (or Order Reports). Download the last 1 to 2 days.</li>
+  <li>Upload the file here. Uploading the same orders twice is safe: duplicates are skipped.</li>
+</ol>
+<form method="post" enctype="multipart/form-data" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Order report (.txt or .csv)<input type="file" name="report" accept=".txt,.csv,.tsv" required></label>
+  <button type="submit">Import</button>
+</form>
+{% if result %}
+<h2>Result</h2>
+<table>
+  <tr><td>New order lines imported</td><td>{{ result.imported }} ({{ result.units }} units subtracted from stock)</td></tr>
+  <tr><td>Already imported (skipped)</td><td>{{ result.duplicates }}</td></tr>
+  <tr><td>Cancelled (skipped)</td><td>{{ result.cancelled }}</td></tr>
+  <tr><td>Unreadable rows</td><td>{{ result.bad_rows }}</td></tr>
+</table>
+{% if result.unknown_skus %}
+<p class="flash error">Not in Products, so skipped: {{ result.unknown_skus|sort|join(', ') }}. Add them, then upload the file again.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

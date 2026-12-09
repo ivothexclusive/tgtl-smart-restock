@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Today</h1>
+<section class="tiles">
+  <div class="tile"><span class="num">{{ products|length }}</span><span>products</span></div>
+  <div class="tile {{ 'warn' if low }}"><span class="num">{{ low|length }}</span><span>at or below minimum</span></div>
+  <div class="tile"><span class="num">{{ units_30 }}</span><span>units sold, last 30 days</span></div>
+  <div class="tile"><span class="num">{{ recs|length }}</span><span>reorders due (last plan)</span></div>
+</section>
+
+{% if negative %}
+<p class="flash error">Count needed: {{ negative|map(attribute='sku')|join(', ') }} show negative stock. Do a shelf count and correct it on Receive stock.</p>
+{% endif %}
+
+<h2>Reorders due {% if run_date %}<small>plan from {{ run_date }}</small>{% endif %}</h2>
+{% if recs %}
+<table>
+  <tr><th>Urgency</th><th>SKU</th><th>Product</th><th>Order qty</th><th>Order by</th><th>Why</th></tr>
+  {% for r in recs %}
+  <tr><td><span class="pill {{ r.urgency }}">{{ r.urgency }}</span></td><td>{{ r.sku }}</td><td>{{ r.name }}</td>
+      <td>{{ r.reorder_qty }}</td><td class="d">{{ r.order_by }}</td><td>{{ r.reason }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No reorders due. <a href="{{ url_for('recommendations') }}">Open the reorder plan</a> to run it now.</p>
+{% endif %}
+{% endblock %}

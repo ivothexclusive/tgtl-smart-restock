@@ -1,0 +1,21 @@
+<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1f2328">
+  <h2 style="margin:0 0 4px">{{ r.subject }}</h2>
+  <p style="margin:0 0 16px;color:#57606a">TGTL Smart Restock plan for {{ r.run_date }}. AI review: {{ r.ai_status }}.</p>
+  {% set due = r.recommendations|selectattr('urgency', 'in', ['high', 'medium'])|list %}
+  {% if due %}
+  <table style="border-collapse:collapse" cellpadding="6">
+    <tr style="background:#f6f8fa;text-align:left"><th>Urgency</th><th>Product</th><th>On hand</th><th>Order qty</th><th>Order by</th><th>Why</th></tr>
+    {% for x in due %}
+    <tr style="border-top:1px solid #d0d7de">
+      <td><strong style="color:{{ '#cf222e' if x.urgency == 'high' else '#9a6700' }}">{{ x.urgency|upper }}</strong></td>
+      <td>{{ x.name }}<br><span style="color:#57606a">{{ x.sku }}</span></td>
+      <td>{{ x.on_hand }}</td><td>{{ x.reorder_qty }}</td><td style="white-space:nowrap">{{ x.order_by }}</td><td>{{ x.reason }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Nothing to reorder this week. Every product covers its lead time and safety stock.</p>
+  {% endif %}
+  {% if r.slow_movers %}<p style="margin-top:16px"><strong>Slow movers:</strong> {{ r.slow_movers|join(', ') }}. Cash is tied up here.</p>{% endif %}
+  <p style="margin-top:16px"><a href="{{ app_url }}/recommendations">Open the full plan</a></p>
+</div>

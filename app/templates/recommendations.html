@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reorder plan {% if run_date %}<small>{{ run_date }}</small>{% endif %}</h1>
+<form method="post" action="{{ url_for('run_now') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <button type="submit">Run plan now</button>
+  <span class="hint">AI review is {{ 'on (Azure OpenAI)' if ai_on else 'off: formula only' }}. The Logic App also runs this every morning.</span>
+</form>
+{% if recs %}
+<table>
+  <tr><th>Urgency</th><th>SKU</th><th>Product</th><th>On hand</th><th>Days left</th><th>Order qty</th><th>Order by</th><th>Why</th><th>Source</th></tr>
+  {% for r in recs %}
+  <tr><td><span class="pill {{ r.urgency }}">{{ r.urgency }}</span></td><td>{{ r.sku }}</td><td>{{ r.name }}</td><td>{{ r.on_hand }}</td>
+      <td>{{ r.days_of_stock_left if r.days_of_stock_left is not none else 'no sales' }}</td>
+      <td>{{ r.reorder_qty or '' }}</td><td class="d">{{ r.order_by }}</td><td>{{ r.reason }}</td><td>{{ r.source }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No plan yet. Press "Run plan now".</p>
+{% endif %}
+{% endblock %}
