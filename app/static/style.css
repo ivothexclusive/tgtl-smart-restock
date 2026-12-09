@@ -1,0 +1,31 @@
+:root { --ink:#1f2328; --quiet:#57606a; --line:#d0d7de; --bg:#f6f8fa; --accent:#0969da; --red:#cf222e; --amber:#9a6700; --green:#1a7f37; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", system-ui, Arial, sans-serif; color:var(--ink); font-size:15px; }
+header { display:flex; flex-wrap:wrap; gap:16px; align-items:center; padding:12px 24px; background:#0b2545; color:#fff; }
+header a { color:#fff; text-decoration:none; }
+.brand { font-weight:700; font-size:17px; margin-right:12px; }
+nav { display:flex; flex-wrap:wrap; gap:14px; }
+nav a { opacity:.85; } nav a:hover { opacity:1; text-decoration:underline; }
+.user { margin-left:auto; font-size:13px; opacity:.8; }
+main { max-width:1150px; margin:0 auto; padding:24px; }
+h1 small, h2 small { font-weight:400; color:var(--quiet); font-size:14px; margin-left:8px; }
+table { border-collapse:collapse; width:100%; margin:12px 0 24px; }
+th, td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:var(--bg); font-weight:600; font-size:13px; }
+tr.low td { color:var(--red); }
+tr.total td { font-weight:700; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; margin-bottom:24px; }
+.tile { border:1px solid var(--line); border-radius:8px; padding:16px; display:flex; flex-direction:column; }
+.tile .num { font-size:28px; font-weight:700; }
+.tile.warn { border-color:var(--red); color:var(--red); }
+.pill { padding:2px 8px; border-radius:10px; font-size:12px; font-weight:600; text-transform:uppercase; }
+.pill.high { background:#ffebe9; color:var(--red); } .pill.medium { background:#fff8c5; color:var(--amber); } .pill.low { background:#dafbe1; color:var(--green); }
+.form { display:grid; gap:12px; max-width:520px; margin-bottom:24px; }
+.form label { display:grid; gap:4px; font-weight:600; font-size:13px; }
+input, select { padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+button, .button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; cursor:pointer; text-decoration:none; font-size:14px; }
+h1 .button { margin-left:12px; vertical-align:middle; }
+.flash { padding:10px 14px; border-radius:6px; background:#ddf4ff; }
+.flash.error { background:#ffebe9; color:var(--red); } .flash.ok { background:#dafbe1; color:var(--green); }
+.hint { color:var(--quiet); font-size:13px; }
+td:nth-child(2), td.d { white-space:nowrap; }
