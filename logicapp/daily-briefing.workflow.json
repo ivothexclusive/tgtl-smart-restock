@@ -36,10 +36,10 @@
         "inputs": {
           "method": "POST",
           "uri": "@{parameters('appUrl')}/api/run-forecast",
-          "headers": { "X-Forecast-Key": "@{body('Get_forecast_key_from_Key_Vault')?['value']}" }
+          "headers": { "X-Forecast-Key": "@{body('Get_forecast_key_from_Key_Vault')?['value']}" },
+          "retryPolicy": { "type": "fixed", "count": 2, "interval": "PT1M" }
         },
         "limit": { "timeout": "PT5M" },
-        "retryPolicy": { "type": "fixed", "count": 2, "interval": "PT1M" },
         "runtimeConfiguration": { "secureData": { "properties": [ "inputs" ] } }
       },
       "Is_anything_urgent": {
