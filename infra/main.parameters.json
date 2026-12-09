@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": { "value": "southcentralus" },
+    "openAiLocation": { "value": "eastus2" },
+    "prefix": { "value": "tgtl-restock" },
+    "appServiceSku": { "value": "F1" },
+    "openAiModelName": { "value": "<current mini model name from Foundry>" },
+    "openAiModelVersion": { "value": "<its version, e.g. YYYY-MM-DD>" },
+    "openAiCapacity": { "value": 10 }
+  }
+}
