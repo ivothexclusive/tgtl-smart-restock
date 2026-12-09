@@ -25,10 +25,12 @@ SECRET=$(az ad app credential reset --id "$APPID" --display-name easyauth --year
 az webapp config appsettings set -g "$RG" -n "$WEB" -o none \
   --settings MICROSOFT_PROVIDER_AUTHENTICATION_SECRET="$SECRET"
 unset SECRET
+# New apps report the classic (v1) auth format; the v2 commands below need the upgrade first.
+az webapp auth config-version upgrade -g "$RG" -n "$WEB" -o none 2>/dev/null || true
 az webapp auth microsoft update -g "$RG" -n "$WEB" --client-id "$APPID" \
   --client-secret-setting-name MICROSOFT_PROVIDER_AUTHENTICATION_SECRET \
   --issuer "https://login.microsoftonline.com/$TENANT/v2.0" --yes -o none
-az webapp auth update -g "$RG" -n "$WEB" --enabled true --action RedirectToLoginPage \
+az webapp auth update -g "$RG" -n "$WEB" --enabled true --unauthenticated-client-action RedirectToLoginPage \
   --redirect-provider azureactivedirectory --excluded-paths "[/api/run-forecast,/healthz]" -o none
 echo "sign-in on: $(curl -s -o /dev/null -w '%{http_code}' https://$WEB.azurewebsites.net/) (302 = redirect to sign-in)"
 
@@ -51,6 +53,7 @@ az rest --method put -o none \
   --body "{\"location\":\"$LOC\",\"properties\":{\"displayName\":\"TGTL briefing mail\",\"api\":{\"id\":\"/subscriptions/$SUB/providers/Microsoft.Web/locations/$LOC/managedApis/outlook\"}}}"
 
 echo "== 4. Logic App with managed identity"
+az provider register -n Microsoft.Logic --wait -o none   # new subscriptions start unregistered
 python3 - "$SUB" "$RG" "$LOC" "$WEB" "$KV" "$EMAIL" <<'PY'
 import json, sys
 sub, rg, loc, web, kv, email = sys.argv[1:]
