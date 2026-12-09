@@ -56,3 +56,12 @@ def test_ai_guardrails():
 
 def test_ai_reply_parsing():
     assert forecast.ai_items_from_text('{"recommendations": [{"sku": "A"}]}') == [{"sku": "A"}]
+
+
+def test_ai_cannot_order_when_stock_already_covers_the_period():
+    rec = forecast.baseline(product(on_hand=1500), [4] * 90, TODAY)   # ~375 days of stock
+    assert rec.reorder_qty == 0
+    suggestion = {"sku": "A", "reorder_qty": 48, "order_by": "2026-12-16", "urgency": "low",
+                  "reason": "Stable sales.", "days_of_stock_left": 375}
+    out = forecast.apply_ai([rec], [suggestion], TODAY)[0]
+    assert out.source == "formula" and out.reorder_qty == 0
