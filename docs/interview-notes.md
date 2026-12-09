@@ -6,7 +6,7 @@
 ## Two minutes (STAR)
 - **Situation:** I sell household cleaning and personal-care products on Amazon and fulfill orders myself. Stock was tracked by hand.
 - **Task:** A daily, data-based reorder decision without paying for inventory software.
-- **Action:** I planned it in phases like a PMP project. I designed the SQL schema and built a Flask app with an Amazon order-report importer that can't double-count. The forecast engine is a reorder-point formula reviewed by Azure OpenAI, with guardrails in code. I wrote the infrastructure in Bicep and secured it with managed identities, Entra-only SQL, Key Vault and App Service Authentication. A Logic App runs it daily and emails the plan. 14 automated tests run in GitHub Actions.
+- **Action:** I planned it in phases like a PMP project. I designed the SQL schema and built a Flask app with an Amazon order-report importer that can't double-count. The forecast engine is a reorder-point formula reviewed by Azure OpenAI, with guardrails in code. I wrote the infrastructure in Bicep and secured it with managed identities, Entra-only SQL, Key Vault and App Service Authentication. A Logic App runs it daily and emails the plan. 15 automated tests run in GitHub Actions.
 - **Result:** *(fill in after a month of real use: stockouts avoided, hours saved, cash freed from slow movers)*
 
 ## Questions to expect

@@ -34,6 +34,7 @@ An AI suggestion for a SKU is **rejected** (that SKU keeps the formula answer) w
 - the SKU isn't one we sent,
 - a field is missing or the wrong type,
 - `reorder_qty` is negative, or more than **3x the formula quantity** (or more than lead time + 30 days of demand when the formula says 0),
+- `reorder_qty` is above 0 for a SKU whose stock already covers lead time + 30 days (added after the live system suggested ordering items with 250+ days of stock),
 - `order_by` is in the past,
 - `urgency` isn't high, medium or low.
 
