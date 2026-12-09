@@ -2,12 +2,13 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
   "contentVersion": "1.0.0.0",
   "parameters": {
-    "location": { "value": "southcentralus" },
+    "location": { "value": "westus2" },
+    "sqlLocation": { "value": "southcentralus" },
     "openAiLocation": { "value": "eastus2" },
     "prefix": { "value": "tgtl-restock" },
     "appServiceSku": { "value": "F1" },
-    "openAiModelName": { "value": "<current mini model name from Foundry>" },
-    "openAiModelVersion": { "value": "<its version, e.g. YYYY-MM-DD>" },
+    "openAiModelName": { "value": "gpt-4.1-mini" },
+    "openAiModelVersion": { "value": "2025-04-14" },
     "openAiCapacity": { "value": 10 }
   }
 }

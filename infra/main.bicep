@@ -12,6 +12,9 @@
 @description('Region for everything except Azure OpenAI.')
 param location string = resourceGroup().location
 
+@description('Region for Azure SQL. Some subscriptions cannot create SQL servers in every region.')
+param sqlLocation string = location
+
 @description('Region for Azure OpenAI (model availability differs by region).')
 param openAiLocation string = 'eastus2'
 
@@ -45,7 +48,7 @@ param openAiCapacity int = 10
 param forecastApiKey string
 
 var suffix = uniqueString(resourceGroup().id)
-var sqlServerName = 'sql-${prefix}-${suffix}'
+var sqlServerName = 'sql-${prefix}-${uniqueString(resourceGroup().id, sqlLocation)}'
 var sqlDbName = 'tgtlrestock'
 var webAppName = '${prefix}-app-${suffix}'
 var planName = 'plan-${prefix}'
@@ -80,7 +83,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 // ---------- Azure SQL (free offer, Entra-only) ----------
 resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
   name: sqlServerName
-  location: location
+  location: sqlLocation
   properties: {
     minimalTlsVersion: '1.2'
     publicNetworkAccess: 'Enabled'
@@ -98,7 +101,7 @@ resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
 resource sqlDb 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sqlServer
   name: sqlDbName
-  location: location
+  location: sqlLocation
   sku: {
     name: 'GP_S_Gen5'
     tier: 'GeneralPurpose'
