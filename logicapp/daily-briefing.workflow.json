@@ -1,0 +1,98 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": { "defaultValue": {}, "type": "Object" },
+      "appUrl": { "defaultValue": "https://<your-web-app>.azurewebsites.net", "type": "String" },
+      "keyVaultName": { "defaultValue": "<your-key-vault>", "type": "String" },
+      "briefingEmail": { "defaultValue": "<your business email>", "type": "String" }
+    },
+    "triggers": {
+      "Every_morning_630": {
+        "type": "Recurrence",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "timeZone": "Central Standard Time",
+          "schedule": { "hours": [ "6" ], "minutes": [ 30 ] }
+        }
+      }
+    },
+    "actions": {
+      "Get_forecast_key_from_Key_Vault": {
+        "type": "Http",
+        "runAfter": {},
+        "inputs": {
+          "method": "GET",
+          "uri": "https://@{parameters('keyVaultName')}.vault.azure.net/secrets/forecast-api-key?api-version=7.4",
+          "authentication": { "type": "ManagedServiceIdentity", "audience": "https://vault.azure.net" }
+        },
+        "runtimeConfiguration": { "secureData": { "properties": [ "outputs" ] } }
+      },
+      "Run_forecast": {
+        "type": "Http",
+        "runAfter": { "Get_forecast_key_from_Key_Vault": [ "Succeeded" ] },
+        "inputs": {
+          "method": "POST",
+          "uri": "@{parameters('appUrl')}/api/run-forecast",
+          "headers": { "X-Forecast-Key": "@{body('Get_forecast_key_from_Key_Vault')?['value']}" }
+        },
+        "limit": { "timeout": "PT5M" },
+        "retryPolicy": { "type": "fixed", "count": 2, "interval": "PT1M" },
+        "runtimeConfiguration": { "secureData": { "properties": [ "inputs" ] } }
+      },
+      "Is_anything_urgent": {
+        "type": "If",
+        "runAfter": { "Run_forecast": [ "Succeeded" ] },
+        "expression": { "and": [ { "greater": [ "@body('Run_forecast')?['high_count']", 0 ] } ] },
+        "actions": {
+          "Send_urgent_briefing": {
+            "type": "ApiConnection",
+            "inputs": {
+              "host": { "connection": { "name": "@parameters('$connections')['outlook']['connectionId']" } },
+              "method": "post",
+              "path": "/v2/Mail",
+              "body": {
+                "To": "@parameters('briefingEmail')",
+                "Subject": "@body('Run_forecast')?['subject']",
+                "Body": "<p>@{body('Run_forecast')?['html']}</p>",
+                "Importance": "High"
+              }
+            }
+          }
+        },
+        "else": {
+          "actions": {
+            "Send_routine_briefing": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": { "connection": { "name": "@parameters('$connections')['outlook']['connectionId']" } },
+                "method": "post",
+                "path": "/v2/Mail",
+                "body": {
+                  "To": "@parameters('briefingEmail')",
+                  "Subject": "@body('Run_forecast')?['subject']",
+                  "Body": "<p>@{body('Run_forecast')?['html']}</p>",
+                  "Importance": "Normal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "value": {
+        "outlook": {
+          "connectionId": "/subscriptions/<sub-id>/resourceGroups/rg-tgtl-restock/providers/Microsoft.Web/connections/outlook",
+          "connectionName": "outlook",
+          "id": "/subscriptions/<sub-id>/providers/Microsoft.Web/locations/<region>/managedApis/outlook"
+        }
+      }
+    }
+  }
+}
