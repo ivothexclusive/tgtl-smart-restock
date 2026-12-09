@@ -31,7 +31,16 @@ az webapp auth microsoft update -g "$RG" -n "$WEB" --client-id "$APPID" \
   --client-secret-setting-name MICROSOFT_PROVIDER_AUTHENTICATION_SECRET \
   --issuer "https://login.microsoftonline.com/$TENANT/v2.0" --yes -o none
 az webapp auth update -g "$RG" -n "$WEB" --enabled true --unauthenticated-client-action RedirectToLoginPage \
-  --redirect-provider azureactivedirectory --excluded-paths "[/api/run-forecast,/healthz]" -o none
+  --redirect-provider azureactivedirectory -o none
+# Excluded paths set through the REST API: the CLI flag stores the list text literally.
+AUTH_URL="https://management.azure.com/subscriptions/$SUB/resourceGroups/$RG/providers/Microsoft.Web/sites/$WEB/config/authsettingsV2?api-version=2022-03-01"
+az rest --method get --url "$AUTH_URL" > /tmp/auth.json
+python3 -c "
+import json; a=json.load(open('/tmp/auth.json'))
+a['properties']['globalValidation']['excludedPaths']=['/api/run-forecast','/healthz']
+json.dump({'properties':a['properties']},open('/tmp/auth2.json','w'))"
+az rest --method put --url "$AUTH_URL" --body @/tmp/auth2.json -o none
+az webapp restart -g "$RG" -n "$WEB"
 echo "sign-in on: $(curl -s -o /dev/null -w '%{http_code}' https://$WEB.azurewebsites.net/) (302 = redirect to sign-in)"
 
 echo "== 2. \$15 monthly budget alert"
