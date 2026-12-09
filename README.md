@@ -44,7 +44,7 @@ flowchart LR
 1. **Formula baseline** (always runs, fully explainable):
    *reorder point = daily sales velocity x lead time + safety stock*. Quantities round up to the supplier's case pack.
 2. **AI review**: Azure OpenAI sees the baseline plus 90 days of daily sales per SKU and may adjust quantity, date and urgency for trends, weekday patterns and peaks (Prime Day, Black Friday, holidays).
-3. **Guardrails**: every AI field is validated in code. Negative or oversized quantities (over 3x the formula), past dates and unknown SKUs are rejected and that SKU keeps the formula answer. If the AI call fails, the whole run uses the formula. Each row records whether it came from `ai` or `formula`.
+3. **Guardrails**: every AI field is validated in code. Negative or oversized quantities (over 3x the formula), past dates and unknown SKUs are rejected and that SKU keeps the formula answer. The AI also cannot order an item whose stock already covers lead time plus the review period. If the AI call fails, the whole run uses the formula. Each row records whether it came from `ai` or `formula`.
 
 Details: [docs/ai-design.md](docs/ai-design.md).
 
@@ -58,6 +58,20 @@ Details: [docs/ai-design.md](docs/ai-design.md).
 - CSRF tokens on every form; re-importing a report can never double-count sales (unique order + SKU key).
 
 More: [docs/security.md](docs/security.md).
+
+## Running on Azure
+
+Live deployment in my own subscription (email address blurred).
+
+| | |
+|---|---|
+| ![Resource group](docs/screenshots/azure-resource-group.png) | ![Resource visualizer](docs/screenshots/azure-resource-visualizer.png) |
+| ![Logic App run history](docs/screenshots/azure-logic-app-runs.png) | ![Logic App successful run](docs/screenshots/azure-logic-app-run-detail.png) |
+
+![Live reorder plan](docs/screenshots/azure-live-reorder-plan.png)
+
+The live plan above shows the AI guardrail at work: items with 250+ days of stock get a "slow mover" note instead of an order.
+The four runs in the history include three failed first attempts while I finished the setup; the errors I hit and their fixes are in [docs/deployment.md](docs/deployment.md).
 
 ## Screenshots (demo data)
 
@@ -113,7 +127,7 @@ infra/main.bicep     Infrastructure as code for everything except the Logic App
 logicapp/            Logic App workflow definition (code view)
 docs/                Deployment, security, AI design, runbook, interview notes, screenshots
 sample-data/         Made-up Amazon order report for testing
-tests/               14 pytest tests: importer, forecast math, AI guardrails, pages, API auth
+tests/               15 pytest tests: importer, forecast math, AI guardrails, pages, API auth
 ```
 
 ## What I'd do next
