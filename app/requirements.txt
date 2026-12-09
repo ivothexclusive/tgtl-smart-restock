@@ -1,0 +1,4 @@
+Flask==3.1.*
+gunicorn==23.*
+pyodbc==5.*
+azure-identity==1.*
