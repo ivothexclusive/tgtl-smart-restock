@@ -162,8 +162,12 @@ def apply_ai(recs: list[Rec], ai_items: list, today: date) -> list[Rec]:
         except (KeyError, TypeError, ValueError):
             log.warning("AI item for %s rejected: bad shape", rec.sku)
             continue
-        ceiling = max(rec.reorder_qty * AI_MAX_MULTIPLIER,
-                      round_up_to_case(rec.velocity * (rec.lead_time_days + REVIEW_DAYS), rec.case_pack))
+        covered = rec.days_of_stock_left is None or rec.days_of_stock_left > rec.lead_time_days + REVIEW_DAYS
+        if rec.reorder_qty == 0 and covered:
+            ceiling = 0  # stock already covers lead time + the review period: no order
+        else:
+            ceiling = max(rec.reorder_qty * AI_MAX_MULTIPLIER,
+                          round_up_to_case(rec.velocity * (rec.lead_time_days + REVIEW_DAYS), rec.case_pack))
         if qty < 0 or qty > ceiling or urgency not in ("high", "medium", "low") or order_by < today:
             log.warning("AI item for %s rejected: out of range", rec.sku)
             continue

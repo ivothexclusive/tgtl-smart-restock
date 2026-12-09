@@ -46,7 +46,7 @@ def _connect_azuresql():
         f"Server=tcp:{server},1433;Database={database};"
         "Encrypt=yes;TrustServerCertificate=no;"
         # Serverless databases auto-pause; the first connection can take ~60 s to resume.
-        "Connection Timeout=90"
+        "Connection Timeout=60"
     )
     credential = DefaultAzureCredential(exclude_interactive_browser_credential=False)
     token = credential.get_token("https://database.windows.net/.default").token
@@ -55,8 +55,19 @@ def _connect_azuresql():
     return pyodbc.connect(conn_str, attrs_before={SQL_COPT_SS_ACCESS_TOKEN: token_struct})
 
 
-def connect():
-    return _connect_azuresql() if backend() == "azuresql" else _connect_sqlite()
+def connect(attempts: int = 4):
+    """Connect, retrying while a paused serverless database wakes up (can take ~1 minute)."""
+    if backend() != "azuresql":
+        return _connect_sqlite()
+    import time
+
+    for attempt in range(1, attempts + 1):
+        try:
+            return _connect_azuresql()
+        except Exception:
+            if attempt == attempts:
+                raise
+            time.sleep(10 * attempt)
 
 
 @contextmanager
