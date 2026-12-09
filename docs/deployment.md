@@ -25,7 +25,7 @@ Screenshot: the budget.
    az ad signed-in-user show --query "{upn:userPrincipalName, id:id}" -o table
    ```
 
-2. Pick the AI model. Foundry portal > **Model catalog**: choose a current small "mini" chat model that offers **Global Standard** in `eastus2`. Note its exact **name** and **version**. Models retire on a schedule, so the template has no default.
+2. Check the AI model. `main.parameters.json` uses `gpt-4.1-mini` version `2025-04-14`. Models retire on a schedule: list what your region offers with `az cognitiveservices model list -l eastus2 -o table` and change the two values if needed.
 
 3. Make a random shared secret for the scheduler:
 
@@ -39,13 +39,22 @@ Screenshot: the budget.
    az deployment group create -g rg-tgtl-restock \
      -f infra/main.bicep -p infra/main.parameters.json \
      -p sqlAdminLogin=<your UPN> sqlAdminObjectId=<your object id> \
-        openAiModelName=<model name> openAiModelVersion=<model version> \
         forecastApiKey=<the secret>
+   # main.parameters.json sets the regions (app: westus2, SQL: southcentralus, AI: eastus2)
+   # and the model (gpt-4.1-mini 2025-04-14). Override with -p if yours differ.
    ```
 
    Outputs show the web app name and URL, SQL server, Key Vault and OpenAI endpoint. Save them in your notes.
 
    If the deployment says the free SQL offer is already used in this subscription, remove `useFreeLimit` and `freeLimitExhaustionBehavior` from `main.bicep` or delete the other free database.
+
+   **Quota and region problems I actually hit (new subscription, Dec 2026):**
+
+   | Error | Cause | Fix |
+   | --- | --- | --- |
+   | `SubscriptionIsOverQuotaForSku` (App Service F1) | New subscriptions have 0 App Service quota in some regions | Validate first and pick a region that passes: `az deployment group validate ... -p location=<region>`. West US 2 worked |
+   | `RegionDoesNotAllowProvisioning` (SQL) | That region was not accepting new SQL servers for this subscription | Set `sqlLocation` to another region (South Central US worked). The server name includes the region, so a retry gets a fresh name |
+   | `InsufficientQuota` (Azure OpenAI) | 0 tokens-per-minute quota for the newest mini model | `az cognitiveservices usage list -l eastus2` shows where you have quota. `gpt-4.1-mini` had 200K TPM |
 
 Screenshot: the resource group's resource list.
 
