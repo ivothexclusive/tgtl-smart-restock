@@ -76,31 +76,38 @@ def parse_report(raw: bytes) -> tuple[list[dict], ImportResult]:
 
 
 def import_report(raw: bytes) -> ImportResult:
+    """Set-based import: a handful of queries per file, not several per row.
+
+    Important on Azure, where every query is a network round trip.
+    """
     lines, result = parse_report(raw)
+    if not lines:
+        return result
+    earliest = min(line["sold_at"] for line in lines)
     with db.transaction() as conn:
         known = {r["sku"] for r in db.query(conn, "SELECT sku FROM products")}
+        already = {
+            (r["amazon_order_id"], r["sku"])
+            for r in db.query(
+                conn, "SELECT amazon_order_id, sku FROM sales WHERE sold_at >= ?", (earliest,)
+            )
+        }
+        new_lines, units_by_sku = [], {}
         for line in lines:
             if line["sku"] not in known:
                 result.unknown_skus.add(line["sku"])
-                continue
-            exists = db.query_one(
-                conn,
-                "SELECT sale_id FROM sales WHERE amazon_order_id = ? AND sku = ?",
-                (line["amazon_order_id"], line["sku"]),
-            )
-            if exists:
+            elif (line["amazon_order_id"], line["sku"]) in already:
                 result.duplicates += 1
-                continue
-            db.execute(
-                conn,
-                "INSERT INTO sales (amazon_order_id, sku, qty, sold_at) VALUES (?, ?, ?, ?)",
-                (line["amazon_order_id"], line["sku"], line["qty"], line["sold_at"]),
-            )
-            db.execute(
-                conn,
-                "UPDATE products SET on_hand = on_hand - ? WHERE sku = ?",
-                (line["qty"], line["sku"]),
-            )
-            result.imported += 1
-            result.units += line["qty"]
+            else:
+                new_lines.append(line)
+                units_by_sku[line["sku"]] = units_by_sku.get(line["sku"], 0) + line["qty"]
+        db.execute_many(
+            conn,
+            "INSERT INTO sales (amazon_order_id, sku, qty, sold_at) VALUES (?, ?, ?, ?)",
+            [(l["amazon_order_id"], l["sku"], l["qty"], l["sold_at"]) for l in new_lines],
+        )
+        for sku, units in units_by_sku.items():
+            db.execute(conn, "UPDATE products SET on_hand = on_hand - ? WHERE sku = ?", (units, sku))
+        result.imported = len(new_lines)
+        result.units = sum(units_by_sku.values())
     return result

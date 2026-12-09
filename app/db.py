@@ -92,6 +92,16 @@ def execute(conn, sql, params=()):
     return cur.rowcount
 
 
+def execute_many(conn, sql, rows):
+    """Insert many rows in one round trip where the driver supports it (pyodbc)."""
+    if not rows:
+        return
+    cur = conn.cursor()
+    if hasattr(cur, "fast_executemany"):
+        cur.fast_executemany = True
+    cur.executemany(sql, rows)
+
+
 def init_sqlite_schema():
     """Create the demo tables if they don't exist (sqlite only)."""
     if backend() != "sqlite":
