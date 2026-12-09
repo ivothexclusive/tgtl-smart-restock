@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+.pytest_cache/
+# Real store data never goes to GitHub
+private/
+*real*.txt
+*real*.csv
+sql/*_filled.sql
